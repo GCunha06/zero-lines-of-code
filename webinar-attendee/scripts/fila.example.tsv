@@ -1,0 +1,7 @@
+# NOME	INICIO	FIM	LINGUA	PLATAFORMA	URL   (hora local do Mac; separado por TAB; lida por fila.sh)
+#
+# Create fila.tsv with the first line of this file, then add one line per webinar, TAB-separated, ordered by INICIO.
+# The two lines below are examples (remove the "# " to see the shape):
+#
+# Example-Teams-Webinar	2027-01-20 19:00	2027-01-20 21:15	en	teams	https://teams.microsoft.com/l/meetup-join/19%3ameeting_MEETING-ID%40thread.v2/0?context=%7b%22Tid%22%3a%22TENANT-ID%22%2c%22Oid%22%3a%22ORGANISER-ID%22%7d
+# Example-Zoom-Webinar	2027-01-22 13:00	2027-01-22 15:15	en	zoom	zoommtg://us02web.zoom.us/join?action=join&confno=00000000000&tk=TOKEN&pwd=PASSWORD
