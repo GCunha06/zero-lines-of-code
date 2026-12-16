@@ -2,7 +2,7 @@
 
 My Mac joins the Zoom and Teams webinars I register for, records them and transcribes them on the machine. Then Claude turns each one into a 5-minute summary, a study document, and a version I can listen to in the car.
 
-I'm an orthodontist, not a developer. Claude wrote every script in this folder. The story, the numbers and what broke are in the post: https://zerolinesofcode.substack.com
+I'm an orthodontist, not a developer. Claude wrote every script in this folder. The story, the numbers and what broke are in the post: [My Mac attended 19 webinars for me. I wasn't at any of them.](https://zerolinesofcode.substack.com/p/my-mac-attended-19-webinars-for-me)
 
 ## What's in the folder
 

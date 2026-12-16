@@ -4,9 +4,9 @@ I'm an orthodontist, not a developer. These are tools I use every week. Claude w
 
 Each folder is one tool: the instructions for your AI assistant and the scripts it needs. Everything here is free. Give a folder to your Claude and ask it to adapt it to your computer.
 
-| Tool | What it does |
-|---|---|
-| [webinar-attendee](webinar-attendee/) | My Mac joins the webinars I register for, records and transcribes them. I get a 5-minute summary, a study document and a version to listen to in the car. |
+| Tool | What it does | The story |
+|---|---|---|
+| [webinar-attendee](webinar-attendee/) | My Mac joins the webinars I register for, records and transcribes them. I get a 5-minute summary, a study document and a version to listen to in the car. | [Read the post](https://zerolinesofcode.substack.com/p/my-mac-attended-19-webinars-for-me) |
 
 I write about each one, with what broke and what it saves me, at [Zero Lines of Code](https://zerolinesofcode.substack.com).
 
