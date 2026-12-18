@@ -7,6 +7,7 @@ Each folder is one tool: the instructions for your AI assistant and the scripts 
 | Tool | What it does | The story |
 |---|---|---|
 | [webinar-attendee](webinar-attendee/) | My Mac joins the webinars I register for, records and transcribes them. I get a 5-minute summary, a study document and a version to listen to in the car. | [Read the post](https://zerolinesofcode.substack.com/p/my-mac-attended-19-webinars-for-me) |
+| [same-day-quotes](same-day-quotes/) | One Google Form answer becomes a Gmail draft with the right quote PDFs attached. A private page with big buttons prints the quote while the client is still in the room. | Post coming soon |
 
 I write about each one, with what broke and what it saves me, at [Zero Lines of Code](https://zerolinesofcode.substack.com).
 

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<style>
+  :root { --blue: #1f3a5f; --grey: #6b7280; --line: #d4dae2; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f5f6f8; color: #111; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 28px 20px 48px; }
+  h1 { margin: 0 0 18px; font-size: 15px; font-weight: 600; color: var(--grey); letter-spacing: .02em; }
+  #name { width: 100%; padding: 14px 16px; font-size: 22px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  #name:focus { outline: 2px solid var(--blue); outline-offset: -1px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .op { padding: 16px 10px; font-size: 17px; text-align: center; border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; user-select: none; }
+  .op.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .others .op { padding: 12px 8px; font-size: 15px; }
+  details { margin-top: 14px; }
+  summary { padding: 6px 0; font-size: 15px; color: var(--grey); cursor: pointer; }
+  #print { width: 100%; margin-top: 22px; padding: 18px; font-size: 20px; font-weight: 600; border: 0; border-radius: 12px; background: var(--blue); color: #fff; cursor: pointer; }
+  #print:disabled { background: #a3afbf; cursor: default; }
+  #status { min-height: 22px; margin-top: 12px; font-size: 15px; text-align: center; color: var(--grey); }
+  #status.error { color: #b42318; }
+  #status a { color: var(--blue); }
+  #today { margin-top: 30px; }
+  #today h2 { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--grey); }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #e5e7eb; font-size: 15px; }
+  .row small { color: var(--grey); }
+  .row button { padding: 6px 12px; font-size: 14px; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; white-space: nowrap; }
+  #sheets { display: none; }
+  #sheets.preview { display: block; margin-top: 20px; }
+  #sheets.preview canvas { display: block; width: 100%; height: auto; margin-bottom: 12px; border: 1px solid var(--line); background: #fff; }
+  @media print {
+    @page { size: A4; margin: 0; }
+    html, body { background: #fff; margin: 0; }
+    main { display: none !important; }
+    #sheets, #sheets.preview { display: block !important; margin: 0; }
+    #sheets canvas, #sheets.preview canvas { display: block; width: 210mm; height: 297mm; margin: 0; border: 0; break-after: page; page-break-after: always; }
+    #sheets canvas:last-child { break-after: auto; page-break-after: auto; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title"></h1>
+  <input id="name" placeholder="Client's name" autocomplete="off" spellcheck="false" autofocus>
+  <div class="grid" id="main"></div>
+  <details><summary>More options</summary><div class="grid others" id="others"></div></details>
+  <button id="print" disabled>Print</button>
+  <div id="status"></div>
+  <div id="today"></div>
+</main>
+<div id="sheets"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script>
+var D = <?!= data ?>;
+var chosen = [];
+var buttons = {};
+var lastUrl = null;
+var $ = function(id) { return document.getElementById(id); };
+
+$("title").textContent = "Quote on paper · " + D.business;
+if (D.preview) $("sheets").className = "preview";
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+function makeButton(label, parent) {
+  var b = document.createElement("div");
+  b.className = "op";
+  b.textContent = label;
+  b.onclick = function() {
+    var i = chosen.indexOf(label);
+    if (i < 0) { chosen.push(label); b.classList.add("on"); }
+    else { chosen.splice(i, 1); b.classList.remove("on"); }
+    refresh();
+  };
+  buttons[label] = b;
+  parent.appendChild(b);
+}
+D.main.forEach(function(n) { makeButton(n, $("main")); });
+D.others.forEach(function(n) { makeButton(n, $("others")); });
+
+function currentName() { return $("name").value.replace(/\s+/g, " ").trim(); }
+
+function refresh() {
+  var b = $("print");
+  b.disabled = !(currentName() && chosen.length);
+  b.textContent = chosen.length ? "Print (" + chosen.length + ")" : "Print";
+}
+$("name").addEventListener("input", refresh);
+$("name").addEventListener("keydown", function(e) {
+  if (e.key === "Enter" && !$("print").disabled) $("print").click();
+});
+$("print").onclick = function() { generate(currentName(), chosen.slice(), true); };
+
+function setStatus(txt, error) {
+  var e = $("status");
+  e.className = error ? "error" : "";
+  e.textContent = txt;
+}
+
+function generate(name, quotes, log) {
+  $("print").disabled = true;
+  var t0 = Date.now();
+  setStatus("Preparing " + quotes.join(" + ") + " for " + name + "…");
+  google.script.run
+    .withSuccessHandler(function(r) {
+      draw(r.pdfs).then(function() {
+        var s = Math.round((Date.now() - t0) / 100) / 10;
+        setStatus("Ready in " + s + " s.");
+        addLink(" Print again", function() { window.print(); });
+        addLink(" · Open PDF", openPdf);
+        if (log) clearForm();
+        drawToday(r.today);
+        preparePdf(r.pdfs);
+        if (!D.preview) setTimeout(function() { window.print(); }, 150);
+      }).catch(failed);
+    })
+    .withFailureHandler(failed)
+    .paperGenerate(D.key, name, quotes, log);
+}
+
+function addLink(txt, fn) {
+  var a = document.createElement("a");
+  a.href = "#";
+  a.textContent = txt;
+  a.onclick = function(ev) { ev.preventDefault(); fn(); };
+  $("status").appendChild(a);
+}
+
+// Draws every page of the PDFs as an A4-sized image: that is what goes to the
+// printer (Chrome does not show PDFs inside this page).
+function draw(list) {
+  if (!window.pdfjsLib) return Promise.reject(new Error("the PDF reader did not load; try again."));
+  var box = $("sheets");
+  box.innerHTML = "";
+  return list.reduce(function(p, s) {
+    return p.then(function() {
+      return pdfjsLib.getDocument({ data: b64(s) }).promise.then(function(pdf) {
+        var pages = [];
+        for (var i = 1; i <= pdf.numPages; i++) pages.push(i);
+        return pages.reduce(function(q, n) {
+          return q.then(function() {
+            return pdf.getPage(n).then(function(pg) {
+              var vp = pg.getViewport({ scale: 4 });
+              var cv = document.createElement("canvas");
+              cv.width = Math.round(vp.width);
+              cv.height = Math.round(vp.height);
+              box.appendChild(cv);
+              return pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
+            });
+          });
+        }, Promise.resolve());
+      });
+    });
+  }, Promise.resolve());
+}
+
+function failed(err) {
+  setStatus("It did not work: " + (err && err.message ? err.message : err), true);
+  refresh();
+}
+
+function b64(s) {
+  var bin = atob(s), out = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function join(list) {
+  if (list.length === 1) return Promise.resolve(b64(list[0]));
+  if (!window.PDFLib) return Promise.reject(new Error("PDF-lib did not load; print one quote at a time."));
+  return PDFLib.PDFDocument.create().then(function(final) {
+    return list.reduce(function(p, s) {
+      return p.then(function() {
+        return PDFLib.PDFDocument.load(b64(s)).then(function(src) {
+          return final.copyPages(src, src.getPageIndices()).then(function(pages) {
+            pages.forEach(function(pg) { final.addPage(pg); });
+          });
+        });
+      });
+    }, Promise.resolve()).then(function() { return final.save(); });
+  });
+}
+
+function preparePdf(list) {
+  if (lastUrl) { URL.revokeObjectURL(lastUrl); lastUrl = null; }
+  join(list).then(function(bytes) {
+    lastUrl = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+  }).catch(function() {});
+}
+
+function openPdf() {
+  if (lastUrl) window.open(lastUrl, "_blank");
+}
+
+function clearForm() {
+  $("name").value = "";
+  chosen.forEach(function(n) { buttons[n].classList.remove("on"); });
+  chosen = [];
+  refresh();
+  $("name").focus();
+}
+
+function drawToday(list) {
+  var h = $("today");
+  h.innerHTML = "";
+  if (!list || !list.length) return;
+  var t = document.createElement("h2");
+  t.textContent = "Today";
+  h.appendChild(t);
+  list.forEach(function(r) {
+    var l = document.createElement("div");
+    l.className = "row";
+    var txt = document.createElement("span");
+    txt.textContent = r.name + " · " + r.quotes.join(" + ") + " ";
+    var time = document.createElement("small");
+    time.textContent = r.time;
+    txt.appendChild(time);
+    var b = document.createElement("button");
+    b.textContent = "Print again";
+    b.onclick = function() { generate(r.name, r.quotes, false); };
+    l.appendChild(txt);
+    l.appendChild(b);
+    h.appendChild(l);
+  });
+}
+
+drawToday(D.today);
+refresh();
+$("name").focus();
+</script>
+</body>
+</html>
