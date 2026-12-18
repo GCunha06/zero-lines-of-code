@@ -37,7 +37,7 @@ You do not need to understand the code. If a step is unclear, paste this README 
 1. Create a Google Form with these questions, spelled exactly like this: `Client name`, `Client email`, `Preview link` (not required), `Access code` (not required), and `Quotes to include` as checkboxes, one per quote, plus `None`.
 2. In the form, open **Responses** and link it to a new Google Sheet.
 3. In that Sheet, open **Extensions > Apps Script**. Create three files and paste in the three files from `apps-script/`: `Code.gs`, `Paper.gs`, and an HTML file named `PaperPage`.
-4. In `Code.gs`, fill in `BUSINESS` and `TEMPLATE_DOCS`. Each key of `TEMPLATE_DOCS` must be spelled exactly like the checkbox in the form. Check that `RESPONSES_SHEET` is the name of the tab with the answers.
+4. In `Code.gs`, fill in `BUSINESS` and `TEMPLATE_DOCS`. Each key of `TEMPLATE_DOCS` must be spelled exactly like the checkbox in the form. Check that `RESPONSES_SHEET` is the name of the tab with the answers. Google names that tab in the language of your account: in my Portuguese account it was "Respostas do Formulário 1", not "Form Responses 1".
 5. Rewrite the email text inside `processNewResponse` in your own words. Keep the sentence that starts with "If you would like to go ahead" if you plan to use the skill.
 6. Choose the function `createTrigger`, press **Run** and accept the permissions Google asks for.
 7. Submit the form with a made-up client and **your own email address**. Within a minute there should be a draft in your Gmail with the PDFs attached.
@@ -62,7 +62,11 @@ My clinics, my prices and my email texts. The line about payment plans. The part
 
 The script I use every week is in Portuguese and has all of the above inside it. This is that script, trimmed and translated by Claude.
 
-This trimmed version passed a dry run on a computer, with pretend versions of Google's services. It has **not** yet been run inside a real Google account. Step 7 above is your real test: do it with a made-up client and your own address before you use it with anyone.
+`Code.gs` was run inside a real Google account on 18 December 2026, exactly as it is in this folder, with only the template IDs and the name of the answers tab filled in. One answer to a test form, with two quotes ticked, produced one Gmail draft in about ten seconds. Both PDFs were attached, with the client's name and the date filled in. The test form was created by a small helper script, with the five questions spelled as in step 1.
+
+The print page (`Paper.gs` and `PaperPage.html`) has only passed a dry run on a computer, with pretend versions of Google's services. It has **not** yet been run inside a real Google account in this trimmed form. The page I print from is the Portuguese original.
+
+Step 7 above is still your own test: do it with a made-up client and your own address before you use it with anyone.
 
 ## Licence
 
