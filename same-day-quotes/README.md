@@ -22,6 +22,14 @@ If you stop here and print the right page by hand before the person leaves, you 
 
 The first two work on their own, with nothing but a Google account. The skill is optional and needs Claude working in your browser.
 
+The print page, with example quotes:
+
+![The print page with big buttons](images/buttons-page.png)
+
+How the two halves fit together:
+
+![In the room and after the visit](images/two-halves.png)
+
 ## What you need
 
 - A Google account (Forms, Sheets, Docs, Drive and Gmail).
