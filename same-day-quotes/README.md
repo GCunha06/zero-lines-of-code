@@ -28,7 +28,7 @@ The print page, with example quotes:
 
 How the two halves fit together:
 
-![In the room and after the visit](images/two-halves.png)
+<img src="images/steps.png" alt="What I do and what Claude does, step by step: in the room, under a minute; after the visit, 30 to 60 seconds of my time" width="480">
 
 ## What you need
 
