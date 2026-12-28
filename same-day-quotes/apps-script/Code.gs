@@ -2,21 +2,22 @@
 // Same-day quotes: Google Form -> Gmail draft (with the quotes as PDFs)
 // ------------------------------------------------------------
 // >>> This script NEVER sends anything to a client. It only prepares drafts. <<<
-// >>> The only emails it sends by itself are warnings to you, when it fails.  <<<
+// >>> The only emails it sends are to you, when it could not make a draft.   <<<
 //
-// SETUP (once):
+// SETUP (once; the README has every step):
 // 1) Fill in BUSINESS and TEMPLATE_DOCS below.
 // 2) Choose the function createTrigger and press Run. Accept the permissions.
 // 3) Submit the form with a made-up client and YOUR OWN email address.
-//    A draft should appear in your Gmail within a minute.
+//    A draft should appear in your Gmail within a minute. If something is
+//    missing, you get an email that says what to fix instead.
 //
 // IN THE GOOGLE FORM (the question titles must match FIELDS exactly):
-//  - "Client name"        short answer
-//  - "Client email"       short answer
+//  - "Client name"        short answer, required
+//  - "Client email"       short answer, required
+//  - "Quotes to include"  checkboxes; one option per line of TEMPLATE_DOCS,
+//                         spelled exactly the same, plus an option "None"
 //  - "Preview link"       short answer, NOT required (empty = quotes only)
 //  - "Access code"        short answer, NOT required
-//  - "Quotes to include"  checkboxes; one option per key of TEMPLATE_DOCS,
-//                         spelled exactly the same, plus an option "None"
 //
 // IN EACH GOOGLE DOC TEMPLATE:
 //  write {{CLIENT_NAME}} and {{DATE}} where the name and the date should go.
@@ -32,9 +33,6 @@ var BUSINESS = {
   signatureLine: "What you do"
 };
 
-// -- THE SHEET THAT RECEIVES THE FORM ANSWERS ------------------------------------
-var RESPONSES_SHEET = "Form Responses 1";
-
 // -- THE QUESTION TITLES OF YOUR FORM ----------------------------------------------
 var FIELDS = {
   name: "Client name",
@@ -45,8 +43,9 @@ var FIELDS = {
 };
 
 // -- ONE GOOGLE DOC PER STANDARD QUOTE ---------------------------------------------
-// The key is the option exactly as written in the form. The value is the ID of
-// the Google Doc (the long code in its address, between /d/ and /edit).
+// One line per quote. On the left, the option exactly as written in the form. On
+// the right, the ID of its Google Doc: the long code in the address of the Doc,
+// between /d/ and /edit.
 var TEMPLATE_DOCS = {
   "Service A": "PASTE_THE_GOOGLE_DOC_ID_HERE",
   "Service B": "PASTE_THE_GOOGLE_DOC_ID_HERE"
@@ -56,8 +55,20 @@ var TEMPLATE_DOCS = {
 var VALID_MONTHS = 3;
 
 
+// ── SWITCH ON THE FORM TRIGGER (run it ONCE) ──────────────────────────────────
+function createTrigger() {
+  ScriptApp.getProjectTriggers().forEach(function(t) {
+    if (t.getHandlerFunction() === "processNewResponse") ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger("processNewResponse")
+    .forSpreadsheet(SpreadsheetApp.getActiveSpreadsheet())
+    .onFormSubmit().create();
+  Logger.log("Form trigger is on.");
+}
+
+
 // ── HELPERS ───────────────────────────────────────────────────────────────────
-function formatDate(d) {
+function formatDate_(d) {
   var months = ["January", "February", "March", "April", "May", "June",
                 "July", "August", "September", "October", "November", "December"];
   return d.getDate() + " " + months[d.getMonth()] + " " + d.getFullYear();
@@ -72,11 +83,6 @@ function validUntil_(d) {
   return v;
 }
 
-function greeting_() {
-  var h = new Date().getHours();
-  return h < 12 ? "Good morning" : (h < 18 ? "Good afternoon" : "Good evening");
-}
-
 function escapeHtml_(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
                   .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -85,25 +91,27 @@ function escapeHtml_(s) {
 // The replacements made in a copy of the template before it becomes a PDF.
 // The print page (Paper.gs) uses this same function, so paper and email match.
 function fillTemplate_(doc, clientName) {
-  var body = doc.getBody();
-  body.replaceText("\\{\\{CLIENT_NAME\\}\\}", clientName);
-  body.replaceText("\\{\\{DATE\\}\\}", formatDate(new Date()));
+  [doc.getHeader(), doc.getBody(), doc.getFooter()].forEach(function(part) {
+    if (!part) return;
+    part.replaceText("\\{\\{CLIENT_NAME\\}\\}", clientName);
+    part.replaceText("\\{\\{DATE\\}\\}", formatDate_(new Date()));
+  });
 }
 
 // Copies each template, fills it in, turns it into a PDF and bins the copy.
-// Returns { pdfs: [blob, ...], done: ["Service A", ...] }.
+// Returns the PDFs, in the same order as the quotes.
 function buildPdfs_(quotes, clientName, prefix) {
   var pdfs = [];
-  var done = [];
   var tempIds = [];
   try {
     quotes.forEach(function(quote) {
-      var docId = TEMPLATE_DOCS[quote];
-      if (!docId) {
-        Logger.log("WARNING: no template for this quote: " + quote);
-        return;
+      var template;
+      try {
+        template = DriveApp.getFileById(TEMPLATE_DOCS[quote]);
+      } catch (ex) {
+        throw new Error('I could not open the Google Doc of "' + quote + '". Check its ID in TEMPLATE_DOCS.');
       }
-      var copy = DriveApp.getFileById(docId).makeCopy(prefix + quote + "_" + clientName);
+      var copy = template.makeCopy(prefix + quote + "_" + clientName);
       tempIds.push(copy.getId());
 
       var doc = DocumentApp.openById(copy.getId());
@@ -113,14 +121,40 @@ function buildPdfs_(quotes, clientName, prefix) {
       var pdf = DriveApp.getFileById(copy.getId()).getAs("application/pdf");
       pdf.setName(quote + ".pdf");
       pdfs.push(pdf);
-      done.push(quote);
     });
   } finally {
     tempIds.forEach(function(id) {
       try { DriveApp.getFileById(id).setTrashed(true); } catch (ex) {}
     });
   }
-  return { pdfs: pdfs, done: done };
+  return pdfs;
+}
+
+// Google joins the ticked options with commas, and an option can have a comma in
+// its own name ("Logo, one version"). So the names in TEMPLATE_DOCS are looked
+// for whole, the longest first, before anything is cut at a comma.
+function readQuotes_(answer) {
+  var names = Object.keys(TEMPLATE_DOCS).concat("None")
+    .sort(function(a, b) { return b.length - a.length; });
+  var known = [], unknown = [];
+  var rest = String(answer).trim();
+  while (rest) {
+    var name = names.filter(function(n) { return rest === n || rest.indexOf(n + ",") === 0; })[0];
+    var piece = name || rest.split(",")[0];
+    rest = rest.slice(piece.length).replace(/^[\s,]+/, "");
+    if (piece && piece !== "None") (name ? known : unknown).push(piece);
+  }
+  return { known: known, unknown: unknown };
+}
+
+// The tab with the answers: the one the form has just written to or, in a manual
+// run, the one that is linked to a form.
+function answersTab_(e) {
+  if (e && e.range) return e.range.getSheet();
+  var tab = SpreadsheetApp.getActiveSpreadsheet().getSheets()
+    .filter(function(s) { return s.getFormUrl(); })[0];
+  if (!tab || tab.getLastRow() < 2) throw new Error("There are no form answers in this Sheet yet.");
+  return tab;
 }
 
 
@@ -128,7 +162,7 @@ function buildPdfs_(quotes, clientName, prefix) {
 function processNewResponse(e) {
   var clientName = "";
   try {
-    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(RESPONSES_SHEET);
+    var sheet = answersTab_(e);
     // The EXACT row the form has just written (e.range). In a manual run there
     // is no event, so it uses the last row.
     var formRow = (e && e.range) ? e.range.getRow() : sheet.getLastRow();
@@ -142,35 +176,27 @@ function processNewResponse(e) {
     var clientEmail = (row[FIELDS.email] || "").toString().trim().toLowerCase();
     var link = (row[FIELDS.link] || "").toString().trim();
     var code = (row[FIELDS.code] || "").toString().trim();
-    var quotesRaw = row[FIELDS.quotes] || "";
+    var ticked = (row[FIELDS.quotes] || "").toString();
+    var asked = readQuotes_(ticked);
 
-    if (!clientName || !clientEmail) {
-      Logger.log("ERROR: name or email missing in row " + formRow);
-      return;
+    // ── Anything missing? Then there is no draft, and you get an email (below) ──
+    [FIELDS.name, FIELDS.email, FIELDS.quotes].forEach(function(title) {
+      if (!(title in row)) throw new Error('The form has no question called exactly "' + title + '".');
+    });
+    if (!clientName) throw new Error("The name of the client is empty.");
+    if (!clientEmail) throw new Error("The email of the client is empty.");
+    if (asked.unknown.length) {
+      throw new Error("You ticked: " + ticked + '. But TEMPLATE_DOCS has no quote called "' +
+                      asked.unknown.join('", "') + '". The names must be spelled exactly like in the form.');
     }
-
-    var quotes = quotesRaw.toString().split(",")
-      .map(function(s) { return s.trim(); })
-      .filter(function(s) { return s.length > 0 && s.toLowerCase() !== "none"; });
+    if (!asked.known.length && !link) throw new Error("No quote was ticked and there is no preview link.");
 
     // ── Build the PDFs ───────────────────────────────────────────────────────
-    var built = quotes.length ? buildPdfs_(quotes, clientName, "TEMP_") : { pdfs: [], done: [] };
-
-    // ── What goes in this email? ─────────────────────────────────────────────
+    var quotes = asked.known;
+    var n = quotes.length;
+    var hasQuotes = n > 0;
     var hasLink = link !== "";
-    var hasQuotes = built.done.length > 0;
-    var n = built.done.length;
-
-    if (!hasLink && !hasQuotes) {
-      Logger.log("WARNING: no preview link and no quotes. No draft created.");
-      GmailApp.sendEmail(
-        Session.getActiveUser().getEmail(),
-        "Nothing prepared: " + clientName,
-        "The form for " + clientName + " arrived with no preview link and no quotes, " +
-        "so I did not create a draft.\n\nIf that was a mistake, submit the form again."
-      );
-      return;
-    }
+    var pdfs = buildPdfs_(quotes, clientName, "TEMP_");
 
     // ── Subject ──────────────────────────────────────────────────────────────
     var firstName = clientName.split(" ")[0];
@@ -183,7 +209,8 @@ function processNewResponse(e) {
       html += "<div style='margin-bottom:20px;'><img src='" + escapeHtml_(BUSINESS.logoUrl) +
               "' style='max-width:200px;' alt='" + escapeHtml_(BUSINESS.name) + "'/></div>";
     }
-    html += "<p>" + greeting_() + ", " + escapeHtml_(clientName) + ",</p>";
+    // "Hello" and not "Good morning": the email may only leave hours later.
+    html += "<p>Hello " + escapeHtml_(clientName) + ",</p>";
 
     if (hasLink) {
       html += "<p>As we agreed, here is the preview of your case. " +
@@ -195,9 +222,9 @@ function processNewResponse(e) {
     }
 
     if (hasQuotes) {
-      html += "<p>Attached: " + built.done.map(escapeHtml_).join(", ") + ". " +
+      html += "<p>Attached: " + quotes.map(escapeHtml_).join("; ") + ". " +
               (n === 1 ? "The price is" : "The prices are") + " valid until " +
-              formatDate(validUntil_(new Date())) + ".</p>";
+              formatDate_(validUntil_(new Date())) + ".</p>";
     }
 
     html += "<p>If you would like to go ahead, just <strong>reply to this email</strong> " +
@@ -213,39 +240,26 @@ function processNewResponse(e) {
             escapeHtml_(BUSINESS.signatureLine) + "</p>";
 
     // ── Create the draft (a draft, never a sent email) ───────────────────────
-    GmailApp.createDraft(clientEmail, subject, "", { htmlBody: html, attachments: built.pdfs });
+    GmailApp.createDraft(clientEmail, subject, "", { htmlBody: html, attachments: pdfs });
 
     Logger.log("Draft created: " + clientName + " | " +
                (hasLink ? "preview" : "QUOTES ONLY") +
                (hasQuotes ? " + " + n + " quote(s)" : ""));
 
   } catch (err) {
-    Logger.log("CRITICAL ERROR: " + err.message);
+    // An email to yourself: there is no draft, and this is why.
+    var who = clientName || "the last form";
+    var text = "There is no draft for " + who + ".\n\n" + err.message + "\n\n" +
+               "Fix it and submit the form again. If the form was right and the problem was in the code, " +
+               "you can choose processLastResponse in Apps Script and press Run instead: it repeats the last form.";
+    Logger.log(text);
     try {
-      GmailApp.sendEmail(
-        Session.getActiveUser().getEmail(),
-        "ERROR: same-day quotes" + (clientName ? " (" + clientName + ")" : ""),
-        "The draft" + (clientName ? " for " + clientName : "") + " was NOT created.\n\n" +
-        "Error: " + err.message + "\n\n" +
-        "To try again: in Apps Script choose the function processLastResponse and press Run " +
-        "(it only works if this was the last form submitted)."
-      );
-    } catch (e2) { Logger.log("I could not send the error warning either: " + e2.message); }
+      GmailApp.sendEmail(Session.getEffectiveUser().getEmail(), "No draft: " + who, text);
+    } catch (e2) { Logger.log("I could not send you the warning either: " + e2.message); }
   }
 }
 
-// Processes the last submitted form again (use it if the automatic run failed)
+// Repeats the last form (use it if the automatic run failed)
 function processLastResponse() {
   processNewResponse(null);
-}
-
-// ── SWITCH ON THE FORM TRIGGER (run it ONCE) ──────────────────────────────────
-function createTrigger() {
-  ScriptApp.getProjectTriggers().forEach(function(t) {
-    if (t.getHandlerFunction() === "processNewResponse") ScriptApp.deleteTrigger(t);
-  });
-  ScriptApp.newTrigger("processNewResponse")
-    .forSpreadsheet(SpreadsheetApp.getActiveSpreadsheet())
-    .onFormSubmit().create();
-  Logger.log("Form trigger is on.");
 }

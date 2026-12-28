@@ -48,8 +48,8 @@ function paperGenerate(key, name, quotes, log) {
   });
 
   var t0 = Date.now();
-  var built = buildPdfs_(quotes, name, "TEMP_PAPER_");
-  var pdfs = built.pdfs.map(function(pdf) { return Utilities.base64Encode(pdf.getBytes()); });
+  var pdfs = buildPdfs_(quotes, name, "TEMP_PAPER_")
+    .map(function(pdf) { return Utilities.base64Encode(pdf.getBytes()); });
   if (log) paperLog_(name, quotes);
   return { pdfs: pdfs, ms: Date.now() - t0, today: paperToday_() };
 }
@@ -66,7 +66,7 @@ function paperSheet_() {
 }
 
 function paperLog_(name, quotes) {
-  paperSheet_().appendRow([new Date(), name, quotes.join(" + ")]);
+  paperSheet_().appendRow([new Date(), name, quotes.join("\n")]);
 }
 
 // Today's prints, newest first, so the page can offer "Print again".
@@ -85,7 +85,7 @@ function paperToday_() {
       return {
         time: Utilities.formatDate(r[0], tz, "HH:mm"),
         name: String(r[1]),
-        quotes: String(r[2]).split(" + ")
+        quotes: String(r[2]).split("\n")
       };
     })
     .reverse();

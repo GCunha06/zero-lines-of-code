@@ -31,14 +31,14 @@
   #sheets.preview { display: block; margin-top: 20px; }
   #sheets.preview canvas { display: block; width: 100%; height: auto; margin-bottom: 12px; border: 1px solid var(--line); background: #fff; }
   @media print {
-    @page { size: A4; margin: 0; }
     html, body { background: #fff; margin: 0; }
     main { display: none !important; }
     #sheets, #sheets.preview { display: block !important; margin: 0; }
-    #sheets canvas, #sheets.preview canvas { display: block; width: 210mm; height: 297mm; margin: 0; border: 0; break-after: page; page-break-after: always; }
+    #sheets canvas, #sheets.preview canvas { display: block; width: var(--paper-w); height: var(--paper-h); margin: 0; border: 0; break-after: page; page-break-after: always; }
     #sheets canvas:last-child { break-after: auto; page-break-after: auto; }
   }
 </style>
+<style id="paper"></style>
 </head>
 <body>
 <main>
@@ -128,8 +128,16 @@ function addLink(txt, fn) {
   $("status").appendChild(a);
 }
 
-// Draws every page of the PDFs as an A4-sized image: that is what goes to the
-// printer (Chrome does not show PDFs inside this page).
+// The paper follows your Google Docs: US Letter (11 inches = 792 points) or A4.
+function setPaper(page) {
+  var letter = Math.abs(page.getViewport({ scale: 1 }).height - 792) < 5;
+  $("paper").textContent = "@page { size: " + (letter ? "letter" : "A4") + "; margin: 0; }";
+  $("sheets").style.setProperty("--paper-w", letter ? "8.5in" : "210mm");
+  $("sheets").style.setProperty("--paper-h", letter ? "11in" : "297mm");
+}
+
+// Draws every page of the PDFs as an image the size of the paper: that is what
+// goes to the printer (Chrome does not show PDFs inside this page).
 function draw(list) {
   if (!window.pdfjsLib) return Promise.reject(new Error("the PDF reader did not load; try again."));
   var box = $("sheets");
@@ -142,6 +150,7 @@ function draw(list) {
         return pages.reduce(function(q, n) {
           return q.then(function() {
             return pdf.getPage(n).then(function(pg) {
+              if (!box.firstChild) setPaper(pg);
               var vp = pg.getViewport({ scale: 4 });
               var cv = document.createElement("canvas");
               cv.width = Math.round(vp.width);

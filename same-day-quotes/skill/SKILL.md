@@ -98,7 +98,7 @@ When there is a note for the email (Step 1), add: **"Submit the form and tell me
 
 When the user says the form was submitted:
 
-1. Find the draft in Gmail and check it against the batch: recipient, name in the text, preview link, attachments named after the quotes. Say any difference at once, before the user sends anything.
+1. Find the draft in Gmail and check it against the batch: recipient, name in the text, preview link, attachments named after the quotes. Say any difference at once, before the user sends anything. If there is no draft after a minute, look for an email called "No draft: ..." in the user's inbox: the script writes it to say what was missing. Tell the user what it says.
 2. Add the note (only for clients with a note in the batch), in Chrome:
    1. Open the draft in a new tab and wait for the compose window.
    2. Run the script below. Gmail refuses `innerHTML`, so it builds the paragraph from text nodes and puts it just before the anchor sentence. If it answers `abort`, stop and say so.
@@ -106,7 +106,7 @@ When the user says the form was submitted:
    4. Read the draft again through the connector: the note is in the text, once, before the anchor sentence, and the recipient is still there. Only then is the draft ready.
 
 ```js
-const SUBJ='First, your quote';   // a piece of this draft's subject
+const SUBJ='First, your quote';   // the start of this draft's subject, with the client's first name: 'Ana, your quote'
 const PARTS=[['t','As we said, there are two options: '],['b','Service A'],['t',', which covers the basics, and '],['b','Service B'],['t',', which covers everything.']];   // t = text, b = bold
 const ANCHOR='If you would like to go ahead';
 const dlg=[...document.querySelectorAll('[role=dialog], .M9')].find(d=>(d.innerText||'').includes(SUBJ));
