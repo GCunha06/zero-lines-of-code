@@ -32,6 +32,8 @@ And this is the print page, with example quotes:
 
 ![The print page with big buttons](images/buttons-page.png)
 
+Here it is in real time, in one take: [two quotes in 40 seconds](images/print-in-real-time.mp4). I added the clock and blurred my browser tabs.
+
 How the two halves fit together:
 
 <img src="images/steps.png" alt="What I do and what Claude does, step by step: in the room, under a minute; after the visit, 30 to 60 seconds of my time" width="480">
@@ -110,7 +112,7 @@ On 28 December 2026 this version ran inside a real Google account, with made-up 
 
 - **The email.** One answer to the form, with two quotes ticked, became one Gmail draft in about ten seconds. Both PDFs were right, one in A4 and one in US Letter, with the client's name and the date filled in. One of the quotes had a comma in its name, which the first version of this script got wrong.
 - **The mistakes.** A quote without a Google Doc, and a Doc with the wrong ID, made no draft. Each time an email said what to fix.
-- **The print page.** It put the pages on screen in five to seven seconds. They have not been sent to a printer from this version yet. The page I print from is the Portuguese original.
+- **The print page.** It put the pages on screen in five to seven seconds. On 29 December 2026 it also went to paper, on a home laser printer: two quotes, 40 seconds from the first key to both pages in hand.
 
 Step 7 above is still your own test: do it with a made-up client and your own address before you use it with anyone.
 
