@@ -4,6 +4,22 @@ My Mac joins the Zoom and Teams webinars I register for, records them and transc
 
 I'm an orthodontist, not a developer. Claude wrote every script in this folder. The story, the numbers and what broke are in the post: [My Mac attended 19 webinars for me. I wasn't at any of them.](https://zerolinesofcode.substack.com/p/my-mac-attended-19-webinars-for-me)
 
+## The quick way: paste this into your AI
+
+It has to be an AI that can work on your computer, like Claude or ChatGPT in their desktop apps. I've only run this with Claude. That's why step 1 asks your AI if it can.
+
+```
+Read everything in this folder: https://github.com/GCunha06/zero-lines-of-code/tree/main/webinar-attendee
+If you can't open it, say so. Don't guess what's inside.
+
+I want my computer to attend webinars for me too. I'm not a programmer. Use the files that are there instead of writing new ones.
+
+1. Tell me first whether you can work on this computer. If you can't, tell me what I need.
+2. Ask me the first-run questions in SKILL.md.
+3. Then set it up with me, one step at a time. Ask me before you install anything or accept any permission.
+4. Do the 75-second test recording with me before we trust it with a real webinar.
+```
+
 ## What's in the folder
 
 - `SKILL.md`: the instructions for the AI assistant. On the first run it asks you ten short questions (Mac or Windows, Zoom or Teams, which summaries you want, which webinars go first) and sets everything up from your answers.

@@ -4,6 +4,34 @@ The files behind the article "I got so fast at sending quotes that I now delay t
 
 I'm an orthodontist and I can't code. Claude wrote all of this. With it, the price can be on paper before a patient leaves my room, and a personal email with the same quote is in my Gmail drafts the same day.
 
+## The quick way: paste this into your AI
+
+ChatGPT, Claude or Grok. A free ChatGPT or Claude account is enough.
+
+```
+Read everything in this folder: https://github.com/GCunha06/zero-lines-of-code/tree/main/same-day-quotes
+If that link won't open, start with this page: https://raw.githubusercontent.com/GCunha06/zero-lines-of-code/main/same-day-quotes/README.md
+If neither opens, say so. Don't guess what's inside.
+
+I want the same thing for my own quotes. I'm not a programmer. Use the files that are there instead of writing new ones.
+
+1. Ask me which quotes I give most often, and how I send them today.
+2. Then set it up with me in my Google account, one step at a time, and wait for me after each one. If you can use my browser, do the steps yourself and ask me before any permission. If you can't, tell me exactly where to click and what to paste.
+3. Test it with a made-up client and my own email address.
+
+Nothing is ever sent to a client without me pressing Send.
+```
+
+<details>
+<summary>For the AI: the same files as plain text</summary>
+
+- https://raw.githubusercontent.com/GCunha06/zero-lines-of-code/main/same-day-quotes/apps-script/Code.gs
+- https://raw.githubusercontent.com/GCunha06/zero-lines-of-code/main/same-day-quotes/apps-script/Paper.gs
+- https://raw.githubusercontent.com/GCunha06/zero-lines-of-code/main/same-day-quotes/apps-script/PaperPage.html
+- https://raw.githubusercontent.com/GCunha06/zero-lines-of-code/main/same-day-quotes/skill/SKILL.md
+
+</details>
+
 ## Start here, before any file
 
 Write down every quote you gave in the last month. Then count how many **different** ones there are.

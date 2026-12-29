@@ -4,6 +4,22 @@ The files behind the article "Claude helped prove the Riemann hypothesis. I use 
 
 I'm an orthodontist and I can't code. Claude wrote all of this. It crops, straightens and flips a batch of photos the way I used to do it by hand, and shows me one sheet to check.
 
+## The quick way: paste this into your AI
+
+It has to be an AI that can work on your computer, like Claude or ChatGPT in their desktop apps. I've only run this with Claude. That's why step 1 asks your AI if it can.
+
+```
+Read everything in this folder: https://github.com/GCunha06/zero-lines-of-code/tree/main/photo-crop
+If you can't open it, say so. Don't guess what's inside.
+
+I want the same thing for my own photos. I'm not a programmer. Use the files that are there instead of writing new ones.
+
+1. Tell me first whether you can work on this computer. If you can't, tell me what I need.
+2. Ask me for five photos I've already cropped by hand, and the five originals. Work only on copies.
+3. Tell me in plain words what rules you learned from them, and let me correct you.
+4. Then crop a sixth photo I've already done by hand, so I can compare.
+```
+
 ## Start here, before any file
 
 Find **five photos you have already cropped by hand, and the five originals they came from**. Same kind of photo, all finished the way you like them.
