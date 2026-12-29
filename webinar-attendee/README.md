@@ -10,7 +10,8 @@ It doesn't have to be Claude. ChatGPT and Grok can work on your computer too. Wi
 
 ```
 Read everything in this folder: https://github.com/GCunha06/zero-lines-of-code/tree/main/webinar-attendee
-If you can't open it, say so. Don't guess what's inside.
+If that link won't open, start with this page: https://raw.githubusercontent.com/GCunha06/zero-lines-of-code/main/webinar-attendee/README.md
+If neither opens, say so. Don't guess what's inside.
 
 I want my computer to attend webinars for me too. I'm not a programmer. Use the files that are there instead of writing new ones.
 
@@ -19,6 +20,33 @@ I want my computer to attend webinars for me too. I'm not a programmer. Use the 
 3. Then set it up with me, one step at a time. Ask me before you install anything or accept any permission.
 4. Do the 75-second test recording with me before we trust it with a real webinar.
 ```
+
+<details>
+<summary>For the AI: the same files as plain text</summary>
+
+- https://raw.githubusercontent.com/GCunha06/zero-lines-of-code/main/webinar-attendee/SKILL.md
+- https://raw.githubusercontent.com/GCunha06/zero-lines-of-code/main/webinar-attendee/scripts/acordado.sh
+- https://raw.githubusercontent.com/GCunha06/zero-lines-of-code/main/webinar-attendee/scripts/agendar.sh
+- https://raw.githubusercontent.com/GCunha06/zero-lines-of-code/main/webinar-attendee/scripts/comum.sh
+- https://raw.githubusercontent.com/GCunha06/zero-lines-of-code/main/webinar-attendee/scripts/depois.sh
+- https://raw.githubusercontent.com/GCunha06/zero-lines-of-code/main/webinar-attendee/scripts/ensaiar.sh
+- https://raw.githubusercontent.com/GCunha06/zero-lines-of-code/main/webinar-attendee/scripts/fila.example.tsv
+- https://raw.githubusercontent.com/GCunha06/zero-lines-of-code/main/webinar-attendee/scripts/fila.sh
+- https://raw.githubusercontent.com/GCunha06/zero-lines-of-code/main/webinar-attendee/scripts/gravar-teams.sh
+- https://raw.githubusercontent.com/GCunha06/zero-lines-of-code/main/webinar-attendee/scripts/gravar.sh
+- https://raw.githubusercontent.com/GCunha06/zero-lines-of-code/main/webinar-attendee/scripts/janelas.js
+- https://raw.githubusercontent.com/GCunha06/zero-lines-of-code/main/webinar-attendee/scripts/obsctl.py
+- https://raw.githubusercontent.com/GCunha06/zero-lines-of-code/main/webinar-attendee/scripts/ocr.swift
+- https://raw.githubusercontent.com/GCunha06/zero-lines-of-code/main/webinar-attendee/scripts/posproc.sh
+- https://raw.githubusercontent.com/GCunha06/zero-lines-of-code/main/webinar-attendee/scripts/preparar-obs.sh
+- https://raw.githubusercontent.com/GCunha06/zero-lines-of-code/main/webinar-attendee/scripts/settings.example.conf
+- https://raw.githubusercontent.com/GCunha06/zero-lines-of-code/main/webinar-attendee/scripts/shot.py
+- https://raw.githubusercontent.com/GCunha06/zero-lines-of-code/main/webinar-attendee/scripts/teams.py
+- https://raw.githubusercontent.com/GCunha06/zero-lines-of-code/main/webinar-attendee/scripts/teste-captura.sh
+- https://raw.githubusercontent.com/GCunha06/zero-lines-of-code/main/webinar-attendee/scripts/teste-dialogo.sh
+- https://raw.githubusercontent.com/GCunha06/zero-lines-of-code/main/webinar-attendee/scripts/webinar.example.conf
+
+</details>
 
 Only have a free chat in your browser? Use the second half today: paste a transcript and ask for the 5-minute version.
 
