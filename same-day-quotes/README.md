@@ -20,7 +20,9 @@ If you stop here and print the right page by hand before the person leaves, you 
 | `apps-script/Paper.gs` and `apps-script/PaperPage.html` | A private page with big buttons: type the name, tap the quotes, print. |
 | `skill/SKILL.md` | Instructions for Claude: read my list for the day, fill in the form, check each draft, add a personal note. |
 
-The first two work on their own, with nothing but a Google account. The skill is optional and needs Claude working in your browser.
+The first two work on their own, with nothing but a Google account. The skill is optional.
+
+The skill was written for Claude. I showed this folder to ChatGPT, on a free account, and to Grok, and asked: "Can you turn this into something you can do too?" Both said yes, doing some steps their own way, and both left the quote in my Gmail drafts.
 
 This is the email half, from a test with a made-up client:
 
@@ -44,7 +46,7 @@ Without the skill, you fill in the form yourself and the script still makes the 
 
 - A Google account (Forms, Sheets, Docs, Drive and Gmail).
 - A printer where you see your clients, for the paper part.
-- For the skill only: Claude with its Chrome extension and the Gmail connector.
+- For the skill only: Claude with its Chrome extension and the Gmail connector, or another assistant that can use a browser and reach your Gmail.
 
 It is the same on Windows and on Mac. Everything happens in Chrome and inside your Google account. Nothing is installed on the computer.
 
