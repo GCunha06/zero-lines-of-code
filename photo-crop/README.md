@@ -6,7 +6,7 @@ I'm an orthodontist and I can't code. Claude wrote all of this. It crops, straig
 
 ## The quick way: paste this into your AI
 
-It has to be an AI that can work on your computer, like Claude or ChatGPT in their desktop apps. I've only run this with Claude. That's why step 1 asks your AI if it can.
+It doesn't have to be Claude. ChatGPT and Grok can work on your computer too. With ChatGPT's desktop app you can start on a free account, with limits. Claude and Grok need a paid plan for this. I've only run it with Claude. That's why step 1 asks your AI if it can.
 
 ```
 Read everything in this folder: https://github.com/GCunha06/zero-lines-of-code/tree/main/photo-crop
