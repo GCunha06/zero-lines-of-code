@@ -1,6 +1,6 @@
 # Same-day quotes
 
-The files behind the article "I got so fast at sending quotes that I now delay them on purpose" from [Zero Lines of Code](https://zerolinesofcode.substack.com).
+The files behind the article "Your price quotes aren’t unique. A dozen PDFs cover almost all of mine." from [Zero Lines of Code](https://zerolinesofcode.substack.com).
 
 I'm an orthodontist and I can't code. Claude wrote all of this. With it, the price can be on paper before a patient leaves my room, and a personal email with the same quote is in my Gmail drafts the same day.
 

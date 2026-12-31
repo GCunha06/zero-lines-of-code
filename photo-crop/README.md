@@ -1,6 +1,6 @@
 # Photo crop
 
-The files behind the article "Claude helped prove the Riemann hypothesis. I use it to crop photos." from [Zero Lines of Code](https://zerolinesofcode.substack.com).
+The files behind the article "Ten-minute jobs are the expensive ones. Cropping photos took an hour out of my day." from [Zero Lines of Code](https://zerolinesofcode.substack.com).
 
 I'm an orthodontist and I can't code. Claude wrote all of this. It crops, straightens and flips a batch of photos the way I used to do it by hand, and shows me one sheet to check.
 
